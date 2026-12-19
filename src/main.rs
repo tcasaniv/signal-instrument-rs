@@ -2,19 +2,27 @@
 
 use eframe::egui;
 use iq_files::{read_iq_file, IqFormat};
-use signal_instrument::SignalInstrument;
+use signal_instrument::{AppTheme, ThemeId, VirtualSinkModal};
 
 struct StandaloneApp {
-    instrument: SignalInstrument,
+    modal: VirtualSinkModal,
+    theme: AppTheme,
     samples: Vec<(f32, f32)>,
+    sample_rate: u32,
+    center_freq_hz: f64,
     info: String,
 }
 
 impl Default for StandaloneApp {
     fn default() -> Self {
+        let mut modal = VirtualSinkModal::new();
+        modal.open = true;
         Self {
-            instrument: SignalInstrument::new(),
+            modal,
+            theme: AppTheme::new(ThemeId::default()),
             samples: Vec::new(),
+            sample_rate: 48_000,
+            center_freq_hz: 0.0,
             info: "Ningún archivo cargado. Usa 'Abrir Archivo I/Q...'.".to_string(),
         }
     }
@@ -22,6 +30,7 @@ impl Default for StandaloneApp {
 
 impl eframe::App for StandaloneApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.modal.open = true;
         egui::Panel::top("toolbar").show(ui, |ui| {
             ui.horizontal(|ui| {
                 if ui.button("Abrir Archivo I/Q...").clicked() {
@@ -42,7 +51,7 @@ impl eframe::App for StandaloneApp {
                         };
                         match read_iq_file(&path, format) {
                             Ok((samples, fs)) => {
-                                self.instrument.sample_rate = fs as f32;
+                                self.sample_rate = fs;
                                 self.info = format!(
                                     "{} | {} muestras | {} Hz",
                                     path.file_name().unwrap_or_default().to_string_lossy(),
@@ -50,6 +59,8 @@ impl eframe::App for StandaloneApp {
                                     fs
                                 );
                                 self.samples = samples;
+                                self.modal.reset_peaks();
+                                self.modal.is_playing = true;
                             }
                             Err(e) => self.info = format!("Error al abrir archivo: {}", e),
                         }
@@ -60,13 +71,22 @@ impl eframe::App for StandaloneApp {
         });
 
         egui::CentralPanel::default().show(ui, |ui| {
-            self.instrument.show(ui, &self.samples);
+            self.modal.render_inline_panel(
+                ui,
+                &self.theme,
+                &self.samples,
+                self.sample_rate,
+                self.center_freq_hz,
+            );
         });
     }
 }
 
 fn main() -> eframe::Result<()> {
-    let options = eframe::NativeOptions::default();
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_inner_size([1180.0, 720.0]),
+        ..Default::default()
+    };
     eframe::run_native(
         "Signal Instrument",
         options,
