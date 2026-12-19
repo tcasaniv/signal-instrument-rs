@@ -1,0 +1,31 @@
+[package]
+name = "signal-instrument"
+version = "0.1.0"
+edition = "2021"
+authors = ["tcasaniv"]
+description = "Virtual signal analysis instrument (spectrum, waterfall, oscilloscope, eye diagram, constellation) for Rust and egui"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/tcasaniv/signal-instrument-rs"
+readme = "README.md"
+keywords = ["sdr", "dsp", "spectrum", "oscilloscope", "egui"]
+categories = ["science", "visualization", "gui"]
+
+[lib]
+name = "signal_instrument"
+path = "src/lib.rs"
+
+[[bin]]
+name = "signal-instrument"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[dependencies]
+egui = { version = "0.36", optional = true }
+eframe = { version = "0.36", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"], optional = true }
+iq-files = { version = "0.1.1", optional = true }
+rfd = { version = "0.15", optional = true }
+
+[features]
+default = ["egui"]
+egui = ["dep:egui"]
+standalone = ["egui", "dep:eframe", "dep:iq-files", "dep:rfd"]
