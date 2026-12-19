@@ -29,7 +29,18 @@ impl eframe::App for StandaloneApp {
                         .add_filter("Archivos I/Q", &["wav", "cf32", "fc32", "cs16", "cu8", "raw"])
                         .pick_file()
                     {
-                        match read_iq_file(&path, IqFormat::RawFloat32) {
+                        let ext = path
+                            .extension()
+                            .and_then(|e| e.to_str())
+                            .map(|s| s.to_ascii_lowercase())
+                            .unwrap_or_default();
+                        let format = match ext.as_str() {
+                            "wav" => IqFormat::WavIq16,
+                            "cs16" | "sc16" | "i16" => IqFormat::RawSc16Full,
+                            "cs8" | "sc8" | "i8" => IqFormat::RawInt8,
+                            _ => IqFormat::RawFloat32,
+                        };
+                        match read_iq_file(&path, format) {
                             Ok((samples, fs)) => {
                                 self.instrument.sample_rate = fs as f32;
                                 self.info = format!(
