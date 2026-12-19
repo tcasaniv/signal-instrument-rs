@@ -329,7 +329,7 @@ pub fn render_high_res_spectrogram_chart(
     draw_rect_outline(&mut chart, bar_x, wf_y, bar_w, wf_h, [60, 75, 95, 255]);
 
     // 4. Encabezado y Metadatos
-    let title_text = format!("SIGNALS SDR - ESPECTROGRAMA RF [{}]", pipeline_name.to_uppercase());
+    let title_text = format!("ESPECTROGRAMA RF [{}]", pipeline_name.to_uppercase());
     draw_text_on_image(&mut chart, wf_x, 24, &title_text, [240, 246, 252, 255], 2);
 
     let format_freq_meta = |f: f32| -> String {

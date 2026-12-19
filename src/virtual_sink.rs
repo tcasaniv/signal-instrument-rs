@@ -331,6 +331,7 @@ impl FftWindowType {
 #[derive(Debug, Clone)]
 pub struct VirtualSinkModal {
     pub open: bool,
+    pub export_title_prefix: String,
     pub active_tab: VirtualSinkTab,
     // Panel lateral flexible derecho
     pub side_panel_open: bool,
@@ -445,6 +446,7 @@ impl Default for VirtualSinkModal {
     fn default() -> Self {
         Self {
             open: false,
+            export_title_prefix: "SIGNAL INSTRUMENT".to_string(),
             active_tab: VirtualSinkTab::Spectrum,
             side_panel_open: true,
             active_side_menu: SidePanelMenu::Root,
@@ -550,6 +552,16 @@ impl Default for VirtualSinkModal {
 impl VirtualSinkModal {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Formatea el título de las capturas PNG exportadas anteponiendo `export_title_prefix` si no está vacío.
+    fn format_export_title(&self, title: &str) -> String {
+        let prefix = self.export_title_prefix.trim();
+        if prefix.is_empty() {
+            title.to_string()
+        } else {
+            format!("{} - {}", prefix, title)
+        }
     }
 
     pub fn reset_peaks(&mut self) {
@@ -5438,7 +5450,7 @@ impl VirtualSinkModal {
             &mut img,
             24,
             16,
-            "SIGNALS SDR - PLANO DE FASE Y CUADRATURA (I/Q)",
+            &self.format_export_title("PLANO DE FASE Y CUADRATURA (I/Q)"),
             title_col,
             2,
         );
@@ -5657,7 +5669,7 @@ impl VirtualSinkModal {
         // 1. Banner superior
         draw_rect_filled(&mut img, 0, 0, w, 85, banner_bg);
         draw_line_horizontal(&mut img, 0, w, 85, border_col);
-        draw_text_on_image(&mut img, 24, 18, "SIGNALS SDR - DIAGRAMA DE OJO VSA (EYE DIAGRAM)", title_col, 2);
+        draw_text_on_image(&mut img, 24, 18, &self.format_export_title("DIAGRAMA DE OJO VSA (EYE DIAGRAM)"), title_col, 2);
 
         let fc_str = if center_freq_hz > 0.0 { format!("{:.3} MHz", center_freq_hz / 1e6) } else { "Banda Base I/Q".to_string() };
         let fs_str = format!("{:.1} kSPS", sample_rate as f64 / 1e3);
@@ -5789,7 +5801,7 @@ impl VirtualSinkModal {
                 &mut img,
                 24,
                 16,
-                "SIGNALS SDR - ESPECTRO DE FRECUENCIA RF",
+                &self.format_export_title("ESPECTRO DE FRECUENCIA RF"),
                 title_col,
                 2,
             );
@@ -6008,7 +6020,7 @@ impl VirtualSinkModal {
             &mut img,
             24,
             16,
-            "SIGNALS SDR - ESPECTROGRAMA EN CASCADA (WATERFALL)",
+            &self.format_export_title("ESPECTROGRAMA EN CASCADA (WATERFALL)"),
             title_col,
             2,
         );
@@ -6196,7 +6208,7 @@ impl VirtualSinkModal {
                 &mut img,
                 24,
                 16,
-                "SIGNALS SDR - SEÑAL EN DOMINIO DEL TIEMPO (I/Q)",
+                &self.format_export_title("SEÑAL EN DOMINIO DEL TIEMPO (I/Q)"),
                 title_col,
                 2,
             );
@@ -6301,7 +6313,7 @@ impl VirtualSinkModal {
             &mut img,
             24,
             16,
-            "SIGNALS SDR - REPORTE DE TELEMETRIA Y METRICAS DE SENAL RF",
+            &self.format_export_title("REPORTE DE TELEMETRIA Y METRICAS DE SENAL RF"),
             [56, 189, 248, 255],
             2,
         );
