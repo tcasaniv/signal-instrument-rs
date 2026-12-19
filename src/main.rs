@@ -90,6 +90,9 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Signal Instrument",
         options,
-        Box::new(|_cc| Ok(Box::<StandaloneApp>::default())),
+        Box::new(|cc| {
+            egui_icons::initialize(&cc.egui_ctx);
+            Ok(Box::<StandaloneApp>::default())
+        }),
     )
 }
